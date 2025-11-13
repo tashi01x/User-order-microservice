@@ -1,0 +1,40 @@
+services:
+  # 🧍 USERS SERVICE
+  users-service:
+    build: ./users-service
+    container_name: users_service
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+
+  # 📦 ORDERS SERVICE
+  orders-service:
+    build: ./orders-service
+    container_name: orders_service
+    ports:
+      - "8001:8001"
+    environment:
+      - PORT=8001
+
+  # 🔗 GATEWAY SERVICE
+  gateway:
+    build: ./gateway
+    container_name: gateway_service
+    ports:
+      - "8002:8002"
+    environment:
+      - USERS_SERVICE_URL=http://users-service:8000
+      - ORDERS_SERVICE_URL=http://orders-service:8001
+    depends_on:
+      - users-service
+      - orders-service
+
+  # ⚛️ FRONTEND SERVICE
+  frontend:
+    build: ./frontend
+    container_name: frontend_app
+    ports:
+      - "5173:80"
+    depends_on:
+      - gateway
